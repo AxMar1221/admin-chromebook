@@ -65,7 +65,14 @@ export default function Navbar() {
   return (
     <>
       <AppBar position="sticky" color="primary">
-        <Toolbar>
+        <Toolbar
+          disableGutters
+          sx={{
+            px: {xs:1.5, md:3},
+            minHeight: '50px !important',
+            height: 50,
+          }}
+        >
           <IconButton
             color="inherit"
             edge="start"
