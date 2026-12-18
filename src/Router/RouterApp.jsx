@@ -16,7 +16,7 @@ export const RouterApp = () => {
         backgroundColor: 'background.default',
       }}
     >
-        <NavbarApp />
+      <NavbarApp />
       <Box component="main" sx={{ flexGrow: 1, width: '100%' }}>
         <Routes>
           <Route path="/*" element={<PagesRouter />} />

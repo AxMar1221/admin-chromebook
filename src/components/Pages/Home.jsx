@@ -5,14 +5,10 @@ import {
   Typography,
   Button,
   Grid,
-  Card,
-  CardContent,
-  CardActions,
   Paper,
 } from '@mui/material';
 import AssignmentIcon from '@mui/icons-material/Assignment';
-import DevicesIcon from '@mui/icons-material/Devices';
-import LoginIcon from '@mui/icons-material/Login';
+import LaptopChromebookIcon from '@mui/icons-material/LaptopChromebook';
 import { Link as RouterLink } from 'react-router-dom';
 import heroImg from '../../assets/hero.png';
 
@@ -21,7 +17,7 @@ export default function Home() {
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
       <Grid container spacing={3} alignItems="stretch">
         {/* Bloque Hero (ocupa las 12 columnas) */}
-        <Grid item xs={12}>
+        <Grid size={{ xs: 12 }}>
           <Paper
             elevation={1}
             sx={{
@@ -42,15 +38,47 @@ export default function Home() {
                 Consulta la disponibilidad de equipos, solicita un Chromebook de forma ágil y lleva el
                 control de préstamos y devoluciones desde tu computadora o celular.
               </Typography>
-              <Button
-                component={RouterLink}
-                to="/solicitud"
-                variant="contained"
-                size="large"
-                startIcon={<AssignmentIcon />}
-              >
-                Solicitar Chromebook
-              </Button>
+
+
+<Box
+  sx={{
+    display: 'flex',
+    flexDirection: { xs: 'column', sm: 'row' },
+    alignItems: 'stretch',
+    gap: 2,
+    width: '100%',
+  }}
+>
+  <Button
+    component={RouterLink}
+    to="/solicitud"
+    variant="outlined"
+    size="large"
+    startIcon={<AssignmentIcon />}
+    sx={{
+      flex: { sm: '1 1 0' },
+      minHeight: 48,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    Solicitar Chromebook
+  </Button>
+
+  <Button
+    component={RouterLink}
+    to="/disponibilidad"
+    variant="outlined"
+    size="large"
+    startIcon={<LaptopChromebookIcon />}
+    sx={{
+      flex: { sm: '1 1 0' },
+      minHeight: 48,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    Disponibilidad de Chromebook
+  </Button>
+</Box>
             </Box>
 
             <Box sx={{ flex: { md: 5 }, textAlign: 'center', width: '100%' }}>
