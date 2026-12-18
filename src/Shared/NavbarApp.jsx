@@ -22,7 +22,7 @@ const navItems = [
   { label: 'Disponibilidad', path: '/disponibilidad' },
 ];
 
-export default function Navbar() {
+export default function NavbarApp() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const isAuthenticated = false; // Temporal para la prueba
