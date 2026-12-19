@@ -2,20 +2,14 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Typography, Box } from '@mui/material';
 import Home from '../Pages/Home';
 import Solicitud from '../Pages/Solicitud';
+import Disponibilidad from '../Pages/Disponibilidad';
 
 export const PagesRouter = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/solicitud" element={<Solicitud />} />
-      <Route
-        path="/disponibilidad"
-        element={
-          <Box sx={{ p: 4 }}>
-            <Typography variant="h5">Módulo de Disponibilidad (Próximamente)</Typography>
-          </Box>
-        }
-      />
+      <Route path="/disponibilidad" element={<Disponibilidad />} />
       <Route
         path="/login"
         element={

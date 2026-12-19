@@ -168,7 +168,7 @@ export default function Solicitud() {
         <Box component="form" onSubmit={handleSubmit}>
           <Grid container spacing={2.5}>
             {/* Cantidad de Chromebooks */}
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 6, sm: 6 }}>
               <FormControl fullWidth required disabled={!user}>
                 <InputLabel id="cantidad-label">Cantidad de Chromebooks</InputLabel>
                 <Select
@@ -180,7 +180,8 @@ export default function Solicitud() {
                 >
                   {opcionesCantidad.map((num) => (
                     <MenuItem key={num} value={num}>
-                      {num} {num === 1 ? 'Chromebook' : 'Chromebooks'}
+                      {num} 
+                      {/* {num === 1 ? 'Chromebook' : 'Chromebooks'} */}
                     </MenuItem>
                   ))}
                 </Select>
