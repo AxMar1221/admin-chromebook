@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 import { Route, Routes } from 'react-router-dom';
-import { PagesRouter } from '../Components/Router/PagesRouter';
+import { PagesRouter } from '../components/Router/Pagesrouter';
 
 import { FooterApp } from '../Shared';
 import NavbarApp from '../Shared/NavBarApp';

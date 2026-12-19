@@ -14,7 +14,8 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import LaptopChromebookIcon from '@mui/icons-material/LaptopChromebook';
-import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../components/Context/AuthContext';
 
 const navItems = [
   { label: 'Inicio', path: '/' },
@@ -22,22 +23,36 @@ const navItems = [
   { label: 'Disponibilidad', path: '/disponibilidad' },
 ];
 
-export default function NavbarApp() {
+export const NavBarApp = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
-  const isAuthenticated = false; // Temporal para la prueba
+  const navigate = useNavigate();
+  const { isAuthenticated, isAdmin, logout } = useAuth();
+
+  const itemsVisibles = isAdmin
+    ? [...navItems, { label: 'Administración', path: '/administracion' }]
+    : navItems;
 
   const handleDrawerToggle = () => {
-    setMobileOpen((prevState) => !prevState);
+    setMobileOpen((prev) => !prev);
+  };
+
+  const handleAuthAction = () => {
+    if (isAuthenticated) {
+      logout();
+      navigate('/');
+    } else {
+      navigate('/login');
+    }
   };
 
   const drawer = (
     <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
-      <Typography variant="h6" sx={{ my: 2, fontWeight: 'bold', color: 'primary.main' }}>
+      <Typography variant="subtitle1" sx={{ my: 2, fontWeight: 'bold', color: 'primary.main' }}>
         Chromebooks
       </Typography>
       <List>
-        {navItems.map((item) => (
+        {itemsVisibles.map((item) => (
           <ListItem key={item.label} disablePadding>
             <ListItemButton
               component={RouterLink}
@@ -51,8 +66,7 @@ export default function NavbarApp() {
         ))}
         <ListItem disablePadding>
           <ListItemButton
-            component={RouterLink}
-            to="/login"
+            onClick={handleAuthAction}
             sx={{ textAlign: 'center', color: 'primary.main', fontWeight: 'bold' }}
           >
             <ListItemText primary={isAuthenticated ? 'Cerrar sesión' : 'Iniciar sesión'} />
@@ -64,27 +78,28 @@ export default function NavbarApp() {
 
   return (
     <>
-      <AppBar position="sticky" color="primary">
+      <AppBar position="sticky" color="primary" elevation={2} sx={{ width: '100%' }}>
         <Toolbar
           disableGutters
           sx={{
-            px: {xs:1.5, md:3},
+            px: { xs: 1.5, md: 3 },
             minHeight: '50px !important',
             height: 50,
           }}
         >
           <IconButton
             color="inherit"
+            aria-label="abrir menú"
             edge="start"
             onClick={handleDrawerToggle}
-            sx={{ mr: 2, display: { md: 'none' } }}
+            sx={{ mr: 1, display: { md: 'none' }, p: 0.5 }}
           >
-            <MenuIcon />
+            <MenuIcon fontSize="small" />
           </IconButton>
 
-          <LaptopChromebookIcon sx={{ mr: 1 }} />
+          <LaptopChromebookIcon sx={{ mr: 1, fontSize: 22 }} />
           <Typography
-            variant="h6"
+            variant="subtitle1"
             component={RouterLink}
             to="/"
             sx={{
@@ -92,21 +107,30 @@ export default function NavbarApp() {
               color: 'inherit',
               textDecoration: 'none',
               fontWeight: 'bold',
+              fontSize: { xs: '0.95rem', md: '1.05rem' },
+              lineHeight: 1,
+              whiteSpace: 'nowrap',
             }}
           >
             Préstamo de Chromebooks
           </Typography>
 
-          <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1 }}>
-            {navItems.map((item) => (
+          <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1 }}>
+            {itemsVisibles.map((item) => (
               <Button
                 key={item.label}
                 component={RouterLink}
                 to={item.path}
                 color="inherit"
+                size="small"
                 sx={{
+                  fontSize: '0.82rem',
+                  py: 0.5,
+                  px: 1.2,
+                  minHeight: 32,
                   fontWeight: location.pathname === item.path ? 'bold' : 'normal',
-                  borderBottom: location.pathname === item.path ? '2px solid white' : 'none',
+                  borderBottom:
+                    location.pathname === item.path ? '2px solid white' : '2px solid transparent',
                   borderRadius: 0,
                 }}
               >
@@ -115,11 +139,17 @@ export default function NavbarApp() {
             ))}
 
             <Button
-              component={RouterLink}
-              to="/login"
+              onClick={handleAuthAction}
               variant="outlined"
               color="inherit"
-              sx={{ ml: 2, borderColor: 'rgba(255,255,255,0.7)' }}
+              size="small"
+              sx={{
+                ml: 1.5,
+                py: 0.35,
+                px: 1.5,
+                fontSize: '0.8rem',
+                borderColor: 'rgba(255,255,255,0.7)',
+              }}
             >
               {isAuthenticated ? 'Cerrar sesión' : 'Iniciar sesión'}
             </Button>
@@ -141,4 +171,6 @@ export default function NavbarApp() {
       </Drawer>
     </>
   );
-}
+};
+
+export default NavBarApp;
