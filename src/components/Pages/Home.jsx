@@ -56,7 +56,7 @@ export default function Home() {
     size="large"
     startIcon={<AssignmentIcon />}
     sx={{
-      flex: { sm: '1 1 0' },
+      flex: { sm: '1 1 1' },
       minHeight: 48,
       whiteSpace: 'nowrap',
     }}
@@ -71,7 +71,7 @@ export default function Home() {
     size="large"
     startIcon={<LaptopChromebookIcon />}
     sx={{
-      flex: { sm: '1 1 0' },
+      flex: { sm: '1 1 1' },
       minHeight: 48,
       whiteSpace: 'nowrap',
     }}
