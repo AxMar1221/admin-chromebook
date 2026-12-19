@@ -1,275 +1,234 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-  Box,
-  Container,
-  Paper,
-  Typography,
-  Button,
-  Grid,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  TextField,
   Alert,
-  Avatar,
-  Chip,
-  Divider,
+  Box,
+  Button,
+  Container,
+  FormControl,
+  Grid,
+  InputLabel,
+  MenuItem,
+  Paper,
+  Select,
+  Stack,
+  TextField,
+  Typography,
 } from '@mui/material';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ClearIcon from '@mui/icons-material/Clear';
-import ExitToAppIcon from '@mui/icons-material/ExitToApp';
-import DevicesIcon from '@mui/icons-material/Devices';
+import GoogleIcon from '@mui/icons-material/Google';
+import SendIcon from '@mui/icons-material/Send';
+import { useAuth, HORARIOS_PRESTAMO } from '../Context/AuthContext';
+import UserBadge from '../../Shared/UserBadge';
 
-// Valor temporal simulando la disponibilidad (luego vendrá de Firebase)
-const DISPONIBILIDAD_DEMO = 15;
+const CARRITOS = [
+  { id: 'carro-1', nombre: 'Carro 1 (Asus)', max: 32 },
+  { id: 'carro-2', nombre: 'Carro 2 (Asus)', max: 30 },
+  { id: 'carro-3', nombre: 'Carro 3 (25 Lenovo · 6 Asus)', max: 31 },
+  { id: 'carro-4', nombre: 'Carro 4 (HP)', max: 33 },
+];
 
 export default function Solicitud() {
-  // Estado temporal de autenticación con @upaep.mx
-  const [user, setUser] = useState(null);
+  const { user, isAuthenticated, authLoading, authError, loginWithGoogleUpaep, agregarPrestamo } =
+    useAuth();
 
-  // Estados del formulario
-  const [cantidad, setCantidad] = useState('');
-  const [fecha, setFecha] = useState('');
+  const hoyIso = useMemo(() => new Date().toISOString().split('T')[0], []);
+
+  const [carroId, setCarroId] = useState('carro-1');
+  const [fecha, setFecha] = useState(hoyIso);
+  const [horario, setHorario] = useState(HORARIOS_PRESTAMO[0]);
+  const [cantidad, setCantidad] = useState(10);
   const [motivo, setMotivo] = useState('');
-  const [mensaje, setMensaje] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
-  // Fecha mínima: hoy (YYYY-MM-DD)
-  const hoy = new Date().toISOString().split('T')[0];
+  const carroSeleccionado = CARRITOS.find((c) => c.id === carroId) || CARRITOS[0];
 
-  // Simulación de inicio de sesión con Google (@upaep.mx)
-  const handleLoginSimulado = () => {
-    setUser({
-      name: 'Mario Hernández',
-      email: 'mario.hernandez@upaep.mx',
-      role: 'Profesor / Alumno',
-    });
-    setMensaje(null);
+  const handleLogin = async () => {
+    setFeedback(null);
+    try {
+      await loginWithGoogleUpaep();
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message || 'No se pudo iniciar sesión.' });
+    }
   };
 
-  const handleLogoutSimulado = () => {
-    setUser(null);
-    handleLimpiar();
-  };
-
-  const handleLimpiar = () => {
-    setCantidad('');
-    setFecha('');
-    setMotivo('');
-    setMensaje(null);
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setFeedback(null);
 
-    if (!user) {
-      setMensaje({
-        type: 'warning',
-        text: 'Primero debes iniciar sesión con tu cuenta institucional @upaep.mx.',
-      });
+    if (!isAuthenticated) {
+      setFeedback({ type: 'warning', text: 'Inicia sesión con tu correo @upaep.mx para solicitar.' });
       return;
     }
 
-    if (!cantidad || !fecha) {
-      setMensaje({
+    const qty = Number(cantidad);
+    if (!qty || qty < 1 || qty > carroSeleccionado.max) {
+      setFeedback({
         type: 'error',
-        text: 'Por favor selecciona la cantidad de Chromebooks y la fecha de uso.',
+        text: `Ingresa una cantidad entre 1 y ${carroSeleccionado.max} equipos.`,
       });
       return;
     }
 
-    setMensaje({
-      type: 'success',
-      text: `Solicitud lista para ${cantidad} Chromebook(s) el día ${fecha} a nombre de ${user.email}. (Modo prueba: aún sin conectar a Firebase)`,
-    });
+    setSubmitting(true);
+    try {
+      await agregarPrestamo({
+        carroId: carroSeleccionado.id,
+        carroNombre: carroSeleccionado.nombre,
+        cantidad: qty,
+        fecha,
+        horario,
+        motivo: motivo.trim(),
+      });
+      setMotivo('');
+      setFeedback({
+        type: 'success',
+        text: 'Solicitud registrada en estatus Apartado.',
+      });
+    } catch {
+      setFeedback({
+        type: 'error',
+        text: 'No se pudo registrar la solicitud. Verifica tu sesión institucional.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
-
-  // Genera las opciones del 1 al máximo disponible
-  const opcionesCantidad = Array.from({ length: DISPONIBILIDAD_DEMO }, (_, i) => i + 1);
 
   return (
     <Container maxWidth="md" sx={{ py: { xs: 3, md: 5 } }}>
-      <Paper elevation={2} sx={{ p: { xs: 2.5, md: 4 }, borderRadius: 2 }}>
-        {/* Encabezado */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-          <DevicesIcon color="primary" fontSize="large" />
-          <Typography variant="h5" component="h1" fontWeight="bold">
-            Solicitud de Chromebooks
-          </Typography>
-        </Box>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-          Inicia sesión con tu cuenta institucional <strong>@upaep.mx</strong> para reservar equipos.
-        </Typography>
-
-        {/* Bloque de Autenticación (Simulado por ahora) */}
-        <Box
-          sx={{
-            p: 2,
-            mb: 3,
-            borderRadius: 2,
-            backgroundColor: 'background.default',
-            border: '1px solid',
-            borderColor: 'divider',
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            alignItems: { xs: 'stretch', sm: 'center' },
-            justifyContent: 'space-between',
-            gap: 2,
-          }}
+      <Paper elevation={2} sx={{ p: { xs: 3, md: 4 }, borderRadius: 2 }}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          justifyContent="space-between"
+          alignItems={{ xs: 'flex-start', sm: 'center' }}
+          spacing={2}
+          sx={{ mb: 3 }}
         >
-          {!user ? (
-            <>
-              <Typography variant="body2" color="text.secondary">
-                No has iniciado sesión con Google (UPAEP).
-              </Typography>
-              <Button
-                variant="contained"
-                color="primary"
-                startIcon={<AccountCircleIcon />}
-                onClick={handleLoginSimulado}
-                sx={{ whiteSpace: 'nowrap' }}
-              >
-                Iniciar sesión con @upaep.mx
-              </Button>
-            </>
-          ) : (
-            <>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Avatar sx={{ bgcolor: 'primary.main' }}>
-                  {user.name.charAt(0)}
-                </Avatar>
-                <Box>
-                  <Typography variant="subtitle2" fontWeight="bold">
-                    {user.name}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {user.email}
-                  </Typography>
-                </Box>
-                <Chip label="Verificado" color="success" size="small" sx={{ ml: 1 }} />
-              </Box>
-              <Button
-                variant="outlined"
-                color="inherit"
-                size="small"
-                startIcon={<ExitToAppIcon />}
-                onClick={handleLogoutSimulado}
-              >
-                Salir
-              </Button>
-            </>
-          )}
-        </Box>
+          <Box>
+            <Typography variant="h5" fontWeight="bold">
+              Solicitud de préstamo de Chromebooks
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Autenticación obligatoria con cuenta institucional @upaep.mx.
+            </Typography>
+          </Box>
 
-        <Divider sx={{ mb: 3 }} />
+          {isAuthenticated && <UserBadge user={user} />}
+        </Stack>
 
-        {/* Formulario de Solicitud */}
-        <Box component="form" onSubmit={handleSubmit}>
-          <Grid container spacing={2.5}>
-            {/* Cantidad de Chromebooks */}
-            <Grid size={{ xs: 6, sm: 6 }}>
-              <FormControl fullWidth required disabled={!user}>
-                <InputLabel id="cantidad-label">Cantidad de Chromebooks</InputLabel>
-                <Select
-                  labelId="cantidad-label"
-                  id="cantidad-select"
-                  value={cantidad}
-                  label="Cantidad de Chromebooks"
-                  onChange={(e) => setCantidad(e.target.value)}
-                >
-                  {opcionesCantidad.map((num) => (
-                    <MenuItem key={num} value={num}>
-                      {num} 
-                      {/* {num === 1 ? 'Chromebook' : 'Chromebooks'} */}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                Disponibilidad de prueba: {DISPONIBILIDAD_DEMO} equipos
-              </Typography>
-            </Grid>
+        {authError && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {authError}
+          </Alert>
+        )}
 
-            {/* Día de uso */}
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <TextField
-                fullWidth
-                required
-                disabled={!user}
-                id="fecha-uso"
-                label="Día de uso"
-                type="date"
-                value={fecha}
-                onChange={(e) => setFecha(e.target.value)}
-                slotProps={{
-                  inputLabel: { shrink: true },
-                  htmlInput: { min: hoy },
-                }}
-              />
-            </Grid>
-
-            {/* Campo opcional: Clase o motivo */}
-            <Grid size={{ xs: 12 }}>
-              <TextField
-                fullWidth
-                disabled={!user}
-                id="motivo-uso"
-                label="Materia, grupo o motivo (opcional)"
-                placeholder="Ej. Taller de programación - Salón 204"
-                value={motivo}
-                onChange={(e) => setMotivo(e.target.value)}
-                multiline
-                rows={2}
-              />
-            </Grid>
-
-            {/* Mensaje de alerta */}
-            {mensaje && (
-              <Grid size={{ xs: 12 }}>
-                <Alert severity={mensaje.type} onClose={() => setMensaje(null)}>
-                  {mensaje.text}
-                </Alert>
+        {!authLoading && !isAuthenticated ? (
+          <Paper variant="outlined" sx={{ p: 3, textAlign: 'center', borderRadius: 2 }}>
+            <Typography variant="body1" sx={{ mb: 2 }}>
+              Para apartar un carrito, inicia sesión con tu correo institucional.
+            </Typography>
+            <Button
+              variant="contained"
+              startIcon={<GoogleIcon />}
+              onClick={handleLogin}
+            >
+              Continuar con Google (@upaep.mx)
+            </Button>
+          </Paper>
+        ) : (
+          <Box component="form" onSubmit={handleSubmit}>
+            <Grid container spacing={2}>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <FormControl fullWidth size="small">
+                  <InputLabel id="sol-carro-label">Carrito</InputLabel>
+                  <Select
+                    labelId="sol-carro-label"
+                    value={carroId}
+                    label="Carrito"
+                    onChange={(e) => setCarroId(e.target.value)}
+                  >
+                    {CARRITOS.map((c) => (
+                      <MenuItem key={c.id} value={c.id}>
+                        {c.nombre} (máx. {c.max})
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               </Grid>
-            )}
 
-            {/* Botones Confirmar y Limpiar (mismo alto y ancho) */}
-            <Grid size={{ xs: 12 }}>
-              <Box
-                sx={{
-                  display: 'flex',
-                  flexDirection: { xs: 'column', sm: 'row' },
-                  gap: 2,
-                  mt: 1,
-                }}
-              >
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  type="date"
+                  label="Fecha"
+                  value={fecha}
+                  onChange={(e) => setFecha(e.target.value)}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  required
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <FormControl fullWidth size="small">
+                  <InputLabel id="sol-horario-label">Horario</InputLabel>
+                  <Select
+                    labelId="sol-horario-label"
+                    value={horario}
+                    label="Horario"
+                    onChange={(e) => setHorario(e.target.value)}
+                  >
+                    {HORARIOS_PRESTAMO.map((h) => (
+                      <MenuItem key={h} value={h}>
+                        {h}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  type="number"
+                  label="Cantidad de Chromebooks"
+                  value={cantidad}
+                  onChange={(e) => setCantidad(e.target.value)}
+                  slotProps={{ htmlInput: { min: 1, max: carroSeleccionado.max } }}
+                  required
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  label="Materia o salón (opcional)"
+                  value={motivo}
+                  onChange={(e) => setMotivo(e.target.value)}
+                />
+              </Grid>
+
+              {feedback && (
+                <Grid size={{ xs: 12 }}>
+                  <Alert severity={feedback.type}>{feedback.text}</Alert>
+                </Grid>
+              )}
+
+              <Grid size={{ xs: 12 }}>
                 <Button
                   type="submit"
                   variant="contained"
-                  color="primary"
-                  size="large"
-                  disabled={!user}
-                  startIcon={<CheckCircleIcon />}
-                  sx={{ flex: { sm: '1 1 0' }, minHeight: 48 }}
+                  endIcon={<SendIcon />}
+                  disabled={submitting || authLoading}
                 >
-                  Confirmar Solicitud
+                  {submitting ? 'Enviando...' : 'Solicitar préstamo'}
                 </Button>
-
-                <Button
-                  type="button"
-                  variant="outlined"
-                  color="primary"
-                  size="large"
-                  onClick={handleLimpiar}
-                  startIcon={<ClearIcon />}
-                  sx={{ flex: { sm: '1 1 0' }, minHeight: 48 }}
-                >
-                  Limpiar
-                </Button>
-              </Box>
+              </Grid>
             </Grid>
-          </Grid>
-        </Box>
+          </Box>
+        )}
       </Paper>
     </Container>
   );
